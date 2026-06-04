@@ -51,9 +51,11 @@
   --able-font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --able-font-size: 11px;
 
-  /* --- Geometry shared by rotary controls --- */
-  --able-dial-arc-start: 135deg;          /* sweep starts bottom-left */
-  --able-dial-arc-sweep: 270deg;          /* total travel */
+  /* --- Geometry shared by rotary controls (measured from a real live.dial) ---
+   * Screen degrees: 0=right, 90=bottom, 180=left, 270=top.
+   * Gap ~60deg centered at the bottom -> 300deg sweep starting lower-left. */
+  --able-dial-arc-start: 119deg;
+  --able-dial-arc-sweep: 300deg;
   --able-control-radius: 2px;
 }
 

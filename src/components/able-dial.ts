@@ -54,18 +54,16 @@ export class AbleDial extends LitElement {
     .track {
       fill: none;
       stroke: var(--able-control-track);
-      stroke-linecap: round;
+      stroke-linecap: butt;
     }
 
     .arc {
       fill: none;
-      stroke: var(--able-control-filled);
-      stroke-linecap: round;
-    }
-
-    .indicator {
-      stroke: var(--able-control-indicator);
-      stroke-linecap: round;
+      /* Max's live.dial defaults its accent to the cyan RangeDefault; the
+       * orange ChosenDefault is used by native device dials. Default to cyan
+       * to match live.dial, override with the accent attribute. */
+      stroke: var(--able-dial-accent, var(--able-range-default));
+      stroke-linecap: butt;
     }
 
     .label {
@@ -89,6 +87,8 @@ export class AbleDial extends LitElement {
   @property({ type: Boolean, attribute: 'show-value' }) showValue = false;
   /** Optional unit appended to displayed values (e.g. "dB", "%"). */
   @property({ type: String }) unit = '';
+  /** Arc accent color. Any CSS color; defaults to live.dial's cyan. */
+  @property({ type: String }) accent = '';
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   @state() private dragging = false;
@@ -132,6 +132,11 @@ export class AbleDial extends LitElement {
   }
 
   updated(): void {
+    if (this.accent) {
+      this.style.setProperty('--able-dial-accent', this.accent);
+    } else {
+      this.style.removeProperty('--able-dial-accent');
+    }
     this.setAttribute('aria-valuemin', String(this.min));
     this.setAttribute('aria-valuemax', String(this.max));
     this.setAttribute('aria-valuenow', String(roundTo(this.value, this.decimals)));
@@ -149,10 +154,12 @@ export class AbleDial extends LitElement {
 
     const trackPath = this.arcPath(cx, cy, r, start, start + sweep);
     const valuePath = this.arcPath(cx, cy, r, start, valueAngle);
-    const ind = this.pointOnCircle(cx, cy, r - 2, valueAngle);
-    const indInner = this.pointOnCircle(cx, cy, r - 8, valueAngle);
 
     const displayLabel = this.showValue ? this.formatValue() : this.label;
+
+    // live.dial uses a thin arc whose leading edge IS the value indicator —
+    // no separate needle. ~7% of the radius reads right across sizes.
+    const stroke = Math.max(1.5, r * 0.16);
 
     return html`
       <svg
@@ -161,16 +168,8 @@ export class AbleDial extends LitElement {
         @pointerdown=${this.onPointerDown}
         aria-hidden="true"
       >
-        <path class="track" d=${trackPath} stroke-width="3" />
-        ${svg`<path class="arc" d=${valuePath} stroke-width="3" />`}
-        <line
-          class="indicator"
-          x1=${indInner.x}
-          y1=${indInner.y}
-          x2=${ind.x}
-          y2=${ind.y}
-          stroke-width="2"
-        />
+        <path class="track" d=${trackPath} stroke-width=${stroke} />
+        ${svg`<path class="arc" d=${valuePath} stroke-width=${stroke} />`}
       </svg>
       ${displayLabel
         ? html`<span class="label" part="label">${displayLabel}</span>`

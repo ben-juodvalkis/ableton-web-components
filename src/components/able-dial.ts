@@ -1,0 +1,303 @@
+import { LitElement, html, css, svg } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
+import { clamp, quantize, roundTo, toNormalized } from '../internal/math.js';
+
+/**
+ * `<able-dial>` — a rotary control modeled on Ableton Live's / Max's `live.dial`.
+ *
+ * Interaction matches Live conventions:
+ *  - vertical drag to change value (up = increase)
+ *  - hold Shift while dragging for fine adjustment
+ *  - double-click to reset to `default`
+ *  - arrow keys / page keys for keyboard control
+ *
+ * The geometry is drawn as original SVG (no proprietary assets) using the arc
+ * angles defined by the theme custom properties.
+ *
+ * @fires input  - continuously while dragging (detail: { value })
+ * @fires change - once on release / commit (detail: { value })
+ */
+@customElement('able-dial')
+export class AbleDial extends LitElement {
+  static styles = css`
+    :host {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: var(--able-dial-size, 36px);
+      font-family: var(--able-font-family);
+      font-size: var(--able-font-size);
+      color: var(--able-text-color);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: ns-resize;
+    }
+
+    :host([disabled]) {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .dial {
+      display: block;
+      width: var(--able-dial-size, 36px);
+      height: var(--able-dial-size, 36px);
+      outline: none;
+    }
+
+    :host(:focus-visible) .dial {
+      filter: drop-shadow(0 0 0 1px var(--able-selection));
+    }
+
+    .track {
+      fill: none;
+      stroke: var(--able-control-background);
+      stroke-linecap: round;
+    }
+
+    .arc {
+      fill: none;
+      stroke: var(--able-control-filled);
+      stroke-linecap: round;
+    }
+
+    .indicator {
+      stroke: var(--able-control-on-foreground);
+      stroke-linecap: round;
+    }
+
+    .label {
+      line-height: 1;
+      color: var(--able-text-color);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  `;
+
+  @property({ type: Number }) value = 0;
+  @property({ type: Number }) min = 0;
+  @property({ type: Number }) max = 127;
+  @property({ type: Number }) step = 0;
+  @property({ type: Number }) default = 0;
+  @property({ type: Number }) decimals = 2;
+  @property({ type: String }) label = '';
+  /** Show the current value as the label instead of `label`. */
+  @property({ type: Boolean, attribute: 'show-value' }) showValue = false;
+  /** Optional unit appended to displayed values (e.g. "dB", "%"). */
+  @property({ type: String }) unit = '';
+  @property({ type: Boolean, reflect: true }) disabled = false;
+
+  @state() private dragging = false;
+
+  private pointerId: number | null = null;
+  private dragStartY = 0;
+  private dragStartValue = 0;
+
+  // --- geometry (read from theme vars at render time, with fallbacks) ---
+  private get arcStartDeg(): number {
+    return this.cssAngle('--able-dial-arc-start', 135);
+  }
+  private get arcSweepDeg(): number {
+    return this.cssAngle('--able-dial-arc-sweep', 270);
+  }
+
+  private cssAngle(name: string, fallback: number): number {
+    const raw = getComputedStyle(this).getPropertyValue(name).trim();
+    const n = parseFloat(raw);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  private get normalized(): number {
+    return toNormalized(this.value, this.min, this.max);
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (!this.hasAttribute('tabindex') && !this.disabled) {
+      this.tabIndex = 0;
+    }
+    this.setAttribute('role', 'slider');
+    this.addEventListener('keydown', this.onKeyDown);
+    this.addEventListener('dblclick', this.onDoubleClick);
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.removeEventListener('keydown', this.onKeyDown);
+    this.removeEventListener('dblclick', this.onDoubleClick);
+  }
+
+  updated(): void {
+    this.setAttribute('aria-valuemin', String(this.min));
+    this.setAttribute('aria-valuemax', String(this.max));
+    this.setAttribute('aria-valuenow', String(roundTo(this.value, this.decimals)));
+    this.setAttribute('aria-disabled', String(this.disabled));
+  }
+
+  render() {
+    const size = 36;
+    const cx = size / 2;
+    const cy = size / 2;
+    const r = size / 2 - 4;
+    const start = this.arcStartDeg;
+    const sweep = this.arcSweepDeg;
+    const valueAngle = start + sweep * this.normalized;
+
+    const trackPath = this.arcPath(cx, cy, r, start, start + sweep);
+    const valuePath = this.arcPath(cx, cy, r, start, valueAngle);
+    const ind = this.pointOnCircle(cx, cy, r - 2, valueAngle);
+    const indInner = this.pointOnCircle(cx, cy, r - 8, valueAngle);
+
+    const displayLabel = this.showValue ? this.formatValue() : this.label;
+
+    return html`
+      <svg
+        class="dial"
+        viewBox="0 0 ${size} ${size}"
+        @pointerdown=${this.onPointerDown}
+        aria-hidden="true"
+      >
+        <path class="track" d=${trackPath} stroke-width="3" />
+        ${svg`<path class="arc" d=${valuePath} stroke-width="3" />`}
+        <line
+          class="indicator"
+          x1=${indInner.x}
+          y1=${indInner.y}
+          x2=${ind.x}
+          y2=${ind.y}
+          stroke-width="2"
+        />
+      </svg>
+      ${displayLabel
+        ? html`<span class="label" part="label">${displayLabel}</span>`
+        : null}
+    `;
+  }
+
+  private formatValue(): string {
+    const v = roundTo(this.value, this.decimals);
+    return this.unit ? `${v} ${this.unit}` : String(v);
+  }
+
+  // --- SVG geometry helpers (degrees, clockwise from +x axis screen-space) ---
+  private pointOnCircle(cx: number, cy: number, r: number, deg: number) {
+    const rad = (deg * Math.PI) / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  private arcPath(
+    cx: number,
+    cy: number,
+    r: number,
+    startDeg: number,
+    endDeg: number,
+  ): string {
+    const a = this.pointOnCircle(cx, cy, r, startDeg);
+    const b = this.pointOnCircle(cx, cy, r, endDeg);
+    const largeArc = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+    const sweepFlag = endDeg >= startDeg ? 1 : 0;
+    return `M ${a.x} ${a.y} A ${r} ${r} 0 ${largeArc} ${sweepFlag} ${b.x} ${b.y}`;
+  }
+
+  // --- interaction ---
+  private onPointerDown = (e: PointerEvent) => {
+    if (this.disabled || e.button !== 0) return;
+    e.preventDefault();
+    this.focus();
+    this.dragging = true;
+    this.pointerId = e.pointerId;
+    this.dragStartY = e.clientY;
+    this.dragStartValue = this.value;
+    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+    window.addEventListener('pointermove', this.onPointerMove);
+    window.addEventListener('pointerup', this.onPointerUp);
+  };
+
+  private onPointerMove = (e: PointerEvent) => {
+    if (!this.dragging || e.pointerId !== this.pointerId) return;
+    const dy = this.dragStartY - e.clientY; // up = positive = increase
+    // Full travel over ~200px; Shift = 5x finer.
+    const sensitivity = (e.shiftKey ? 1 / 5 : 1) / 200;
+    const range = this.max - this.min;
+    const next = this.dragStartValue + dy * sensitivity * range;
+    this.commit(next, 'input');
+  };
+
+  private onPointerUp = (e: PointerEvent) => {
+    if (!this.dragging || e.pointerId !== this.pointerId) return;
+    this.dragging = false;
+    this.pointerId = null;
+    window.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('pointerup', this.onPointerUp);
+    this.emit('change');
+  };
+
+  private onDoubleClick = () => {
+    if (this.disabled) return;
+    this.commit(this.default, 'input');
+    this.emit('change');
+  };
+
+  private onKeyDown = (e: KeyboardEvent) => {
+    if (this.disabled) return;
+    const range = this.max - this.min;
+    const coarse = this.step || range / 100;
+    const big = this.step ? this.step * 10 : range / 10;
+    let next = this.value;
+    switch (e.key) {
+      case 'ArrowUp':
+      case 'ArrowRight':
+        next += e.shiftKey ? big : coarse;
+        break;
+      case 'ArrowDown':
+      case 'ArrowLeft':
+        next -= e.shiftKey ? big : coarse;
+        break;
+      case 'PageUp':
+        next += big;
+        break;
+      case 'PageDown':
+        next -= big;
+        break;
+      case 'Home':
+        next = this.min;
+        break;
+      case 'End':
+        next = this.max;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    this.commit(next, 'input');
+    this.emit('change');
+  };
+
+  private commit(raw: number, type: 'input') {
+    let v = clamp(raw, this.min, this.max);
+    if (this.step) v = clamp(quantize(v, this.min, this.step), this.min, this.max);
+    if (v === this.value) return;
+    this.value = v;
+    this.emit(type);
+  }
+
+  private emit(type: 'input' | 'change') {
+    this.dispatchEvent(
+      new CustomEvent(type, {
+        detail: { value: this.value },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'able-dial': AbleDial;
+  }
+}

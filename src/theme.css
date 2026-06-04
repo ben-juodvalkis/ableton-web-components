@@ -1,0 +1,64 @@
+/*
+ * ableton-web-components — theme tokens
+ *
+ * These CSS custom properties mirror the named colors in Ableton Live's
+ * publicly documented `.ask` (Ableton Skin) theme files. The values below are
+ * an ORIGINAL clean-room approximation of the default dark theme, authored by
+ * sampling colors from publicly shared/editable theme files and screenshots —
+ * NO proprietary Ableton binary assets are redistributed.
+ *
+ * Because the variable NAMES track the `.ask` keys, an Ableton Extension can
+ * (eventually) read the host's active theme and override these at runtime so
+ * components auto-match whatever skin the user is running.
+ *
+ * Apply `.able-theme` (or set these vars on :root) to opt in.
+ */
+
+:root,
+.able-theme {
+  /* --- Surfaces --- */
+  --able-surface-area: #2b2b2b;        /* ~ SurfaceArea */
+  --able-control-background: #1e1e1e;  /* ~ ControlBackground */
+  --able-control-on-foreground: #d8d8d8;
+  --able-control-foreground: #adadad;  /* ~ ControlForeground (knob indicator) */
+  --able-control-contrast-frame: #161616;
+
+  /* --- Accent / value arc --- */
+  --able-control-filled: #ff9b27;      /* ~ the orange value arc (theme-dependent) */
+  --able-control-active: #ffb44d;
+  --able-selection: #5a9bd4;
+
+  /* --- Text --- */
+  --able-text-color: #d8d8d8;          /* ~ ControlTextBack */
+  --able-text-disabled: #6a6a6a;
+
+  /* --- Strokes --- */
+  --able-control-stroke: #4a4a4a;
+  --able-bevel-light: #3a3a3a;
+  --able-bevel-dark: #141414;
+
+  /* --- Typography (Live uses a compact UI sans; default to system stack) --- */
+  --able-font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --able-font-size: 11px;
+
+  /* --- Geometry shared by rotary controls --- */
+  --able-dial-arc-start: 135deg;       /* sweep starts bottom-left */
+  --able-dial-arc-sweep: 270deg;       /* total travel */
+  --able-control-radius: 2px;
+}
+
+/* Light theme override — opt in with `.able-theme-light`. */
+.able-theme-light {
+  --able-surface-area: #d6d6d6;
+  --able-control-background: #c4c4c4;
+  --able-control-on-foreground: #2b2b2b;
+  --able-control-foreground: #555555;
+  --able-control-contrast-frame: #9a9a9a;
+  --able-control-filled: #ff7a00;
+  --able-control-active: #ff9b27;
+  --able-text-color: #1e1e1e;
+  --able-text-disabled: #9a9a9a;
+  --able-control-stroke: #a8a8a8;
+  --able-bevel-light: #efefef;
+  --able-bevel-dark: #a0a0a0;
+}

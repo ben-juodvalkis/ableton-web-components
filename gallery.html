@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ableton-web-components — gallery</title>
+    <link rel="stylesheet" href="/src/theme.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--able-surface-area);
+        color: var(--able-text-color);
+        font-family: var(--able-font-family);
+        padding: 28px;
+      }
+      h1 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+      .sub { color: var(--able-text-disabled); font-size: 12px; margin: 0 0 24px; }
+      h2 {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--able-text-disabled);
+        margin: 28px 0 12px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        align-items: flex-end;
+        padding: 16px;
+        background: var(--able-detail-view-background);
+        border: 1px solid var(--able-control-contrast-frame);
+        border-radius: var(--able-control-radius);
+      }
+      /* Live-style "Panel" decoration: a titled bordered frame around a dial. */
+      .panel {
+        display: inline-flex;
+        flex-direction: column;
+        background: var(--able-control-background);
+        border: 1px solid var(--able-control-contrast-frame);
+        border-radius: var(--able-control-radius);
+        overflow: hidden;
+      }
+      .panel-title {
+        font-size: 10px;
+        padding: 3px 8px;
+        background: var(--able-display-background);
+        color: var(--able-text-disabled);
+        border-bottom: 1px solid var(--able-control-contrast-frame);
+        text-align: center;
+      }
+      .panel-body { padding: 12px 16px; display: flex; justify-content: center; }
+
+      .tiny { --able-dial-size: 22px; --able-font-size: 9px; }
+      .regular { --able-dial-size: 36px; }
+      .large { --able-dial-size: 56px; --able-font-size: 13px; }
+      .huge { --able-dial-size: 96px; --able-font-size: 22px; }
+
+      .light-area {
+        background: var(--able-surface-area);
+        padding: 16px;
+        border-radius: var(--able-control-radius);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>able-dial — variant gallery</h1>
+    <p class="sub">Recreating the live.dial variants: sizes, values, accents, states, panel, and themes.</p>
+
+    <h2>Sizes (Tiny · Regular · Large · Huge)</h2>
+    <div class="row">
+      <span class="tiny"><able-dial value="25" min="0" max="127" show-value decimals="0"></able-dial></span>
+      <span class="regular"><able-dial value="64" label="Regular"></able-dial></span>
+      <span class="large"><able-dial value="49" min="0" max="127" show-value decimals="0"></able-dial></span>
+      <span class="huge"><able-dial value="47" min="0" max="127" show-value decimals="0"></able-dial></span>
+    </div>
+
+    <h2>Value sweep (0 → max)</h2>
+    <div class="row regular">
+      <able-dial value="0" min="0" max="127" show-value decimals="0"></able-dial>
+      <able-dial value="16" min="0" max="127" show-value decimals="0"></able-dial>
+      <able-dial value="32" min="0" max="127" show-value decimals="0"></able-dial>
+      <able-dial value="64" min="0" max="127" show-value decimals="0"></able-dial>
+      <able-dial value="96" min="0" max="127" show-value decimals="0"></able-dial>
+      <able-dial value="127" min="0" max="127" show-value decimals="0"></able-dial>
+    </div>
+
+    <h2>Accents (cyan default · orange device · custom)</h2>
+    <div class="row large">
+      <able-dial value="80" label="Range" show-value decimals="0"></able-dial>
+      <able-dial value="80" label="Device" accent="var(--able-chosen-default)" show-value decimals="0"></able-dial>
+      <able-dial value="80" label="Modulation" accent="var(--able-modulation)" show-value decimals="0"></able-dial>
+      <able-dial value="80" label="Custom" accent="#95ae2c" show-value decimals="0"></able-dial>
+    </div>
+
+    <h2>States (normal · bipolar · units · disabled)</h2>
+    <div class="row large">
+      <able-dial value="40" label="Normal" show-value decimals="0"></able-dial>
+      <able-dial value="-12" min="-70" max="6" default="0" unit="dB" show-value decimals="1"></able-dial>
+      <able-dial value="50" min="0" max="100" unit="%" show-value decimals="0"></able-dial>
+      <able-dial value="50" label="Disabled" disabled></able-dial>
+    </div>
+
+    <h2>Panel decoration</h2>
+    <div class="row">
+      <div class="panel">
+        <div class="panel-title">Panel</div>
+        <div class="panel-body regular">
+          <able-dial value="47" min="0" max="127" show-value decimals="0"></able-dial>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Cutoff</div>
+        <div class="panel-body large">
+          <able-dial value="90" min="0" max="127" accent="var(--able-chosen-default)" show-value decimals="0"></able-dial>
+        </div>
+      </div>
+    </div>
+
+    <h2>Light theme</h2>
+    <div class="light-area able-theme-light">
+      <div class="row large">
+        <able-dial value="25" label="Tiny" class="tiny"></able-dial>
+        <able-dial value="64" label="Regular"></able-dial>
+        <able-dial value="90" label="Device" accent="var(--able-chosen-default)" show-value decimals="0"></able-dial>
+        <able-dial value="50" label="Disabled" disabled></able-dial>
+      </div>
+    </div>
+
+    <script type="module">
+      import './src/index.ts';
+    </script>
+  </body>
+</html>

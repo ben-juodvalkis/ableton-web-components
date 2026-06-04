@@ -66,6 +66,13 @@ export class AbleDial extends LitElement {
       stroke-linecap: butt;
     }
 
+    /* Background-colored halo drawn UNDER the needle so a thin sliver of
+     * background separates the dark needle from the colored arc it crosses. */
+    .needle-halo {
+      stroke: var(--able-dial-bg, var(--able-surface-area));
+      stroke-linecap: round;
+    }
+
     /* The radial "clock hand" pointing from center to the value position.
      * Dark, thick, rounded — distinct from the colored value arc. */
     .needle {
@@ -171,12 +178,13 @@ export class AbleDial extends LitElement {
     // stroke is ~0.27r and the needle ~0.24r.
     const stroke = Math.max(2, r * 0.27);
     const needleW = Math.max(1.5, r * 0.24);
-    // Needle pivots at center and stops just SHORT of the ring's inner edge,
-    // leaving a thin sliver of background between tip and track (measured in
-    // the reference: needle ends ~0.82R, ring inner edge ~0.857R).
-    const ringInner = r - stroke * 0.5;
+    // Needle pivots at center and reaches the ring (full length). It crosses
+    // the colored arc; a background-colored halo drawn under it leaves a thin
+    // sliver of background separating the dark needle from the arc — matching
+    // the reference where the cyan is interrupted at the needle.
     const hub = { x: cx, y: cy };
-    const tip = this.pointOnCircle(cx, cy, ringInner * 0.94, valueAngle);
+    const tip = this.pointOnCircle(cx, cy, r + stroke * 0.5, valueAngle);
+    const haloW = needleW + Math.max(1.5, r * 0.12);
 
     return html`
       <svg
@@ -187,6 +195,14 @@ export class AbleDial extends LitElement {
       >
         <path class="track" d=${trackPath} stroke-width=${stroke} />
         ${svg`<path class="arc" d=${valuePath} stroke-width=${stroke} />`}
+        <line
+          class="needle-halo"
+          x1=${hub.x}
+          y1=${hub.y}
+          x2=${tip.x}
+          y2=${tip.y}
+          stroke-width=${haloW}
+        />
         <line
           class="needle"
           x1=${hub.x}

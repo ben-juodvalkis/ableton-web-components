@@ -165,13 +165,14 @@ export class AbleDial extends LitElement {
 
     const displayLabel = this.showValue ? this.formatValue() : this.label;
 
-    // live.dial uses a heavy ring. Stroke ~ a quarter of the radius.
-    const stroke = Math.max(2, r * 0.26);
-    // The needle runs from the center out to just inside the ring, in a thick
-    // dark line distinct from the colored arc.
+    // Proportions measured from a real live.dial screenshot (as fractions of
+    // the dial DIAMETER): ring stroke ~13%, needle the same heft, gap ~85deg.
+    // r is the ring centerline radius (0.36 * size below), so stroke/r ~0.36.
+    const stroke = Math.max(2, r * 0.36);
+    const needleW = stroke; // needle is the same heavy weight as the ring
+    // Needle pivots at center and reaches the ring's inner edge (rounded cap).
     const hub = { x: cx, y: cy };
     const tip = this.pointOnCircle(cx, cy, r - stroke * 0.5, valueAngle);
-    const needleW = Math.max(1.5, r * 0.16);
 
     return html`
       <svg

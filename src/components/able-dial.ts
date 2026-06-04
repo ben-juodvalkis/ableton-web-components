@@ -53,7 +53,7 @@ export class AbleDial extends LitElement {
 
     .track {
       fill: none;
-      stroke: var(--able-control-track);
+      stroke: var(--able-dial-track, var(--able-dial-needle));
       stroke-linecap: butt;
     }
 
@@ -66,9 +66,10 @@ export class AbleDial extends LitElement {
       stroke-linecap: butt;
     }
 
-    /* The radial "clock hand" pointing from center to the value position. */
+    /* The radial "clock hand" pointing from center to the value position.
+     * Dark, thick, rounded — distinct from the colored value arc. */
     .needle {
-      stroke: var(--able-dial-accent, var(--able-range-default));
+      stroke: var(--able-dial-needle);
       stroke-linecap: round;
     }
 
@@ -153,7 +154,8 @@ export class AbleDial extends LitElement {
     const size = 36;
     const cx = size / 2;
     const cy = size / 2;
-    const r = size / 2 - 4;
+    // Radius leaves room for half the (heavy) ring stroke inside the viewBox.
+    const r = size * 0.36;
     const start = this.arcStartDeg;
     const sweep = this.arcSweepDeg;
     const valueAngle = start + sweep * this.normalized;
@@ -163,13 +165,13 @@ export class AbleDial extends LitElement {
 
     const displayLabel = this.showValue ? this.formatValue() : this.label;
 
-    // Arc stroke scales with the radius so it reads the same at any size.
-    const stroke = Math.max(1.5, r * 0.16);
-    // live.dial's needle: a radial "clock hand" from the hub to the value
-    // position. It starts just outside the hub and stops short of the arc.
-    const hub = this.pointOnCircle(cx, cy, r * 0.18, valueAngle);
-    const tip = this.pointOnCircle(cx, cy, r - stroke - 1, valueAngle);
-    const needleW = Math.max(1, r * 0.1);
+    // live.dial uses a heavy ring. Stroke ~ a quarter of the radius.
+    const stroke = Math.max(2, r * 0.26);
+    // The needle runs from the center out to just inside the ring, in a thick
+    // dark line distinct from the colored arc.
+    const hub = { x: cx, y: cy };
+    const tip = this.pointOnCircle(cx, cy, r - stroke * 0.5, valueAngle);
+    const needleW = Math.max(1.5, r * 0.16);
 
     return html`
       <svg

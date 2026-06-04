@@ -45,7 +45,7 @@
   /* --- Semantic aliases (stable names components reference) --- */
   --able-control-filled: var(--able-chosen-default);
   --able-control-track: var(--able-control-fill-handle);
-  --able-control-indicator: #d7d8de;      /* slightly brighter than ControlForeground */
+  --able-dial-needle: #181818;            /* live_dial_needle — dark clock-hand */
 
   /* --- Typography (Live uses a compact UI sans; default to system stack) --- */
   --able-font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -76,5 +76,5 @@
   --able-control-selection-frame: #4b4f5c;
 
   --able-text-disabled: #696e7a;
-  --able-control-indicator: #0f121a;
+  --able-dial-needle: #0f121a;
 }

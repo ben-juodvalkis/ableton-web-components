@@ -171,9 +171,10 @@ export class AbleDial extends LitElement {
     // stroke is ~0.27r and the needle ~0.24r.
     const stroke = Math.max(2, r * 0.27);
     const needleW = Math.max(1.5, r * 0.24);
-    // Needle pivots at center and reaches the ring's inner edge (rounded cap).
+    // Needle pivots at center and reaches the ring (measured tip ~= outer ring
+    // edge). Extend to the ring centerline so it visually meets the track.
     const hub = { x: cx, y: cy };
-    const tip = this.pointOnCircle(cx, cy, r - stroke * 0.5, valueAngle);
+    const tip = this.pointOnCircle(cx, cy, r, valueAngle);
 
     return html`
       <svg

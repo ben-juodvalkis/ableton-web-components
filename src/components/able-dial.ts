@@ -66,6 +66,12 @@ export class AbleDial extends LitElement {
       stroke-linecap: butt;
     }
 
+    /* The radial "clock hand" pointing from center to the value position. */
+    .needle {
+      stroke: var(--able-dial-accent, var(--able-range-default));
+      stroke-linecap: round;
+    }
+
     .label {
       line-height: 1;
       color: var(--able-text-color);
@@ -157,9 +163,13 @@ export class AbleDial extends LitElement {
 
     const displayLabel = this.showValue ? this.formatValue() : this.label;
 
-    // live.dial uses a thin arc whose leading edge IS the value indicator —
-    // no separate needle. ~7% of the radius reads right across sizes.
+    // Arc stroke scales with the radius so it reads the same at any size.
     const stroke = Math.max(1.5, r * 0.16);
+    // live.dial's needle: a radial "clock hand" from the hub to the value
+    // position. It starts just outside the hub and stops short of the arc.
+    const hub = this.pointOnCircle(cx, cy, r * 0.18, valueAngle);
+    const tip = this.pointOnCircle(cx, cy, r - stroke - 1, valueAngle);
+    const needleW = Math.max(1, r * 0.1);
 
     return html`
       <svg
@@ -170,6 +180,14 @@ export class AbleDial extends LitElement {
       >
         <path class="track" d=${trackPath} stroke-width=${stroke} />
         ${svg`<path class="arc" d=${valuePath} stroke-width=${stroke} />`}
+        <line
+          class="needle"
+          x1=${hub.x}
+          y1=${hub.y}
+          x2=${tip.x}
+          y2=${tip.y}
+          stroke-width=${needleW}
+        />
       </svg>
       ${displayLabel
         ? html`<span class="label" part="label">${displayLabel}</span>`

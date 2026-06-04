@@ -48,12 +48,12 @@ export class AbleDial extends LitElement {
     }
 
     :host(:focus-visible) .dial {
-      filter: drop-shadow(0 0 0 1px var(--able-selection));
+      filter: drop-shadow(0 0 0 1px var(--able-selection-background));
     }
 
     .track {
       fill: none;
-      stroke: var(--able-control-background);
+      stroke: var(--able-control-track);
       stroke-linecap: round;
     }
 
@@ -64,7 +64,7 @@ export class AbleDial extends LitElement {
     }
 
     .indicator {
-      stroke: var(--able-control-on-foreground);
+      stroke: var(--able-control-indicator);
       stroke-linecap: round;
     }
 

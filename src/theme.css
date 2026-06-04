@@ -2,63 +2,79 @@
  * ableton-web-components — theme tokens
  *
  * These CSS custom properties mirror the named colors in Ableton Live's
- * publicly documented `.ask` (Ableton Skin) theme files. The values below are
- * an ORIGINAL clean-room approximation of the default dark theme, authored by
- * sampling colors from publicly shared/editable theme files and screenshots —
- * NO proprietary Ableton binary assets are redistributed.
+ * `.ask` (Ableton Skin) theme files. Each `--able-<key>` maps 1:1 to the
+ * corresponding `<Key>` in a `.ask` file, so an Ableton Extension can read the
+ * host's active theme and override these at runtime — components then match
+ * whatever skin the user is running.
  *
- * Because the variable NAMES track the `.ask` keys, an Ableton Extension can
- * (eventually) read the host's active theme and override these at runtime so
- * components auto-match whatever skin the user is running.
+ * The default values below are transcribed from the colour VALUES in the stock
+ * Live 12 themes ("Default Dark/Light Cool Medium"). Only individual colour
+ * facts are used; NO Ableton binary assets, fonts, or theme files are
+ * redistributed, and all control geometry is original (see docs/FIDELITY.md).
  *
  * Apply `.able-theme` (or set these vars on :root) to opt in.
  */
 
 :root,
 .able-theme {
-  /* --- Surfaces --- */
-  --able-surface-area: #2b2b2b;        /* ~ SurfaceArea */
-  --able-control-background: #1e1e1e;  /* ~ ControlBackground */
-  --able-control-on-foreground: #d8d8d8;
-  --able-control-foreground: #adadad;  /* ~ ControlForeground (knob indicator) */
-  --able-control-contrast-frame: #161616;
+  /* --- Surfaces (.ask keys) --- */
+  --able-surface-area: #22242d;          /* SurfaceArea */
+  --able-control-background: #1c1e26;     /* ControlBackground */
+  --able-control-foreground: #b3b4bd;     /* ControlForeground — dial indicator */
+  --able-control-on-foreground: #06060a;  /* ControlOnForeground */
+  --able-control-contrast-frame: #0f1117; /* ControlContrastFrame */
+  --able-control-fill-handle: #5a5c68;    /* ControlFillHandle — unfilled track */
+  --able-detail-view-background: #3b3d48; /* DetailViewBackground */
+  --able-display-background: #16181f;     /* DisplayBackground */
 
   /* --- Accent / value arc --- */
-  --able-control-filled: #ff9b27;      /* ~ the orange value arc (theme-dependent) */
-  --able-control-active: #ffb44d;
-  --able-selection: #5a9bd4;
+  --able-chosen-default: #ffad56;         /* ChosenDefault — the orange value arc */
+  --able-range-default: #03c3d5;          /* RangeDefault — cyan range/send fill */
+  --able-modulation: #009aac;             /* Modulation */
+  --able-automation-color: #ff4d47;       /* AutomationColor */
+
+  /* --- Selection --- */
+  --able-selection-background: #b0ddeb;   /* SelectionBackground */
+  --able-selection-foreground: #06060a;   /* SelectionForeground */
+  --able-control-selection-frame: #8f909c;/* ControlSelectionFrame */
 
   /* --- Text --- */
-  --able-text-color: #d8d8d8;          /* ~ ControlTextBack */
-  --able-text-disabled: #6a6a6a;
+  --able-text-color: var(--able-control-foreground);
+  --able-text-disabled: #737581;          /* TextDisabled */
 
-  /* --- Strokes --- */
-  --able-control-stroke: #4a4a4a;
-  --able-bevel-light: #3a3a3a;
-  --able-bevel-dark: #141414;
+  /* --- Semantic aliases (stable names components reference) --- */
+  --able-control-filled: var(--able-chosen-default);
+  --able-control-track: var(--able-control-fill-handle);
+  --able-control-indicator: #d7d8de;      /* slightly brighter than ControlForeground */
 
   /* --- Typography (Live uses a compact UI sans; default to system stack) --- */
   --able-font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --able-font-size: 11px;
 
   /* --- Geometry shared by rotary controls --- */
-  --able-dial-arc-start: 135deg;       /* sweep starts bottom-left */
-  --able-dial-arc-sweep: 270deg;       /* total travel */
+  --able-dial-arc-start: 135deg;          /* sweep starts bottom-left */
+  --able-dial-arc-sweep: 270deg;          /* total travel */
   --able-control-radius: 2px;
 }
 
-/* Light theme override — opt in with `.able-theme-light`. */
+/* Light theme override — opt in with `.able-theme-light`.
+ * Values from the stock "Default Light Cool Medium" theme. */
 .able-theme-light {
-  --able-surface-area: #d6d6d6;
-  --able-control-background: #c4c4c4;
-  --able-control-on-foreground: #2b2b2b;
-  --able-control-foreground: #555555;
-  --able-control-contrast-frame: #9a9a9a;
-  --able-control-filled: #ff7a00;
-  --able-control-active: #ff9b27;
-  --able-text-color: #1e1e1e;
-  --able-text-disabled: #9a9a9a;
-  --able-control-stroke: #a8a8a8;
-  --able-bevel-light: #efefef;
-  --able-bevel-dark: #a0a0a0;
+  --able-surface-area: #696e7a;
+  --able-control-background: #cdcfd5;
+  --able-control-foreground: #0f121a;
+  --able-control-on-foreground: #0f121a;
+  --able-control-contrast-frame: #4b4f5c;
+  --able-control-fill-handle: #a9abb3;
+  --able-detail-view-background: #c4c6cd;
+  --able-display-background: #575b67;
+
+  --able-chosen-default: #ffb901;
+  --able-range-default: #007383;
+  --able-selection-background: #cdf8ff;
+  --able-selection-foreground: #0f121a;
+  --able-control-selection-frame: #4b4f5c;
+
+  --able-text-disabled: #696e7a;
+  --able-control-indicator: #0f121a;
 }

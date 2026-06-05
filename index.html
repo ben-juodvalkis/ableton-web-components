@@ -38,6 +38,20 @@
       <able-dial value="50" label="Off" disabled></able-dial>
       <able-dial value="90" label="Orange" accent="var(--able-chosen-default)"></able-dial>
     </div>
+
+    <h1 style="margin-top: 28px">able-dial — vertical (compact)</h1>
+    <div class="panel">
+      <able-dial type="vertical" value="54" label="live.dial" decimals="0" triangle></able-dial>
+      <able-dial type="vertical" value="0" label="live.dial" decimals="0"></able-dial>
+      <able-dial type="vertical" value="0" min="-64" max="63" default="0" label="Pan" decimals="0" bipolar></able-dial>
+    </div>
+
+    <h1 style="margin-top: 28px">able-dial — tiny (value in the ring gap)</h1>
+    <div class="panel">
+      <able-dial type="tiny" value="93" label="live.dial" decimals="0" triangle></able-dial>
+      <able-dial type="tiny" value="0" label="live.dial" decimals="0"></able-dial>
+      <able-dial type="tiny" value="0" min="-64" max="63" default="0" label="Pan" decimals="0" bipolar></able-dial>
+    </div>
     <div class="readout">d1 value: <span id="out">64</span></div>
 
     <script type="module">

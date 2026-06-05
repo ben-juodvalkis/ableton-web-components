@@ -6,3 +6,4 @@ storybook-static/
 .vite/
 coverage/
 *.local
+.playwright-mcp/

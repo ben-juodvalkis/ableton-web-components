@@ -25,6 +25,21 @@ For each new control:
 5. **Diff** against the screenshot in a side-by-side fidelity page until it matches. (Planned: an automated pixel-diff harness in CI.)
 6. **Verify behavior** matches Live conventions: vertical-drag, Shift = fine, double-click reset, keyboard, automation-friendly `input`/`change` events.
 
+## Form-factor variants
+
+Some controls ship in more than one stock shape (Max calls this the "Dial
+Type"). `<able-dial>`'s `large` (default), `vertical`, and `tiny` variants share
+**exactly the same geometry** — arc start/sweep, stroke widths, needle, triangle,
+and bipolar fill are all expressed as fractions of the dial radius, so the only
+measured difference is the **diameter** (vertical ≈ 0.6×, tiny ≈ 0.45× large). A
+new variant of this kind therefore needs only its diameter ratio, not a fresh
+round of geometry measurement.
+
+The one layout difference is that `tiny` is too small to stack a value beneath
+it, so — matching Live — the value is nested into the ring's lower gap,
+overlapping the dial. The dial circle (not the wider name/value text) stays the
+control's visual center.
+
 ## Behavioral conventions (Live parity)
 
 - **Drag axis:** vertical (up = increase) for dials and most controls.

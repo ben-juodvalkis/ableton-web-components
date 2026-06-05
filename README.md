@@ -48,6 +48,10 @@ Or via CDN for zero-build extensions:
 
 <!-- hide the name and/or value text -->
 <able-dial value="64" label="Freq" hide-name hide-value></able-dial>
+
+<!-- compact form factors — smaller circle, same geometry -->
+<able-dial value="54" label="live.dial" type="vertical" triangle></able-dial>
+<able-dial value="93" label="live.dial" type="tiny"></able-dial> <!-- value nests in the ring gap -->
 ```
 
 ```js
@@ -60,6 +64,7 @@ dial.addEventListener('change', (e) => console.log(e.detail.value)); // on relea
 
 | Attribute     | Type    | Default   | Notes                                                              |
 | ------------- | ------- | --------- | ----------------------------------------------------------------- |
+| `type`        | string  | `large`   | Form factor: `large`, `vertical` (compact), or `tiny` (smallest; value nests into the ring gap). Same geometry |
 | `value`       | number  | `0`       | Current value                                                     |
 | `min` / `max` | number  | `0`/`127` | Range                                                             |
 | `step`        | number  | `0`       | `0` = continuous                                                 |

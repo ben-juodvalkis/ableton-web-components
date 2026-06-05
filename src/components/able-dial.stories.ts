@@ -6,6 +6,7 @@ const meta: Meta = {
   title: 'Controls/Dial',
   component: 'able-dial',
   argTypes: {
+    type: { control: { type: 'select' }, options: ['large', 'vertical', 'tiny'] },
     value: { control: { type: 'number' } },
     min: { control: { type: 'number' } },
     max: { control: { type: 'number' } },
@@ -20,6 +21,7 @@ const meta: Meta = {
     disabled: { control: { type: 'boolean' } },
   },
   args: {
+    type: 'large',
     value: 64,
     min: 0,
     max: 127,
@@ -41,6 +43,7 @@ type Story = StoryObj;
 export const Default: Story = {
   render: (args) => html`
     <able-dial
+      type=${args.type}
       .value=${args.value}
       .min=${args.min}
       .max=${args.max}
@@ -89,6 +92,47 @@ export const Bipolar: Story = {
       <able-dial label="Pan" .value=${0} .min=${-64} .max=${63} .default=${0} decimals="0" bipolar></able-dial>
       <able-dial label="Pan" .value=${40} .min=${-64} .max=${63} .default=${0} decimals="0" bipolar></able-dial>
       <able-dial label="Detune" .value=${18} .min=${-50} .max=${50} .default=${0} decimals="0" unit="ct" bipolar triangle></able-dial>
+    </div>
+  `,
+};
+
+export const LargeVsVertical: Story = {
+  render: () => html`
+    <style>
+      .lvv-grid {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        gap: 28px 36px;
+        justify-items: center;
+        align-items: start;
+      }
+      .lvv-grid h3 {
+        margin: 18px 0 4px;
+        font: 600 13px/1 -apple-system, sans-serif;
+      }
+      .lvv-head {
+        grid-column: 1 / -1;
+        justify-self: start;
+        margin: 0;
+        font: 700 15px/1 -apple-system, sans-serif;
+        letter-spacing: 0.04em;
+      }
+    </style>
+    <div class="lvv-grid">
+      <p class="lvv-head">LARGE DIAL</p>
+      <able-dial type="large" label="live.dial" .value=${82} .default=${64} decimals="0" triangle></able-dial>
+      <able-dial type="large" label="live.dial" .value=${0} .default=${64} decimals="0"></able-dial>
+      <able-dial type="large" label="live.dial" .value=${20} .min=${-64} .max=${63} .default=${0} decimals="0" bipolar></able-dial>
+
+      <p class="lvv-head">Vertical DIAL</p>
+      <able-dial type="vertical" label="live.dial" .value=${54} .default=${64} decimals="0" triangle></able-dial>
+      <able-dial type="vertical" label="live.dial" .value=${0} .default=${64} decimals="0"></able-dial>
+      <able-dial type="vertical" label="live.dial" .value=${0} .min=${-64} .max=${63} .default=${0} decimals="0" bipolar></able-dial>
+
+      <p class="lvv-head">Tiny DIAL</p>
+      <able-dial type="tiny" label="live.dial" .value=${93} .default=${64} decimals="0" triangle></able-dial>
+      <able-dial type="tiny" label="live.dial" .value=${0} .default=${64} decimals="0"></able-dial>
+      <able-dial type="tiny" label="live.dial" .value=${0} .min=${-64} .max=${63} .default=${0} decimals="0" bipolar></able-dial>
     </div>
   `,
 };

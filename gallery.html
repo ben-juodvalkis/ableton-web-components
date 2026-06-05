@@ -66,6 +66,26 @@
       <able-dial label="Detune" value="18" min="-50" max="50" default="0" decimals="0" unit="ct" bipolar triangle></able-dial>
     </div>
 
+    <h1 style="margin-top: 36px">able-dial — vertical (compact)</h1>
+    <p class="sub">Same geometry, smaller circle. Large vs Vertical, side by side.</p>
+
+    <h2>Large vs Vertical — triangle, plain, bipolar</h2>
+    <div class="row" style="gap: 36px">
+      <able-dial type="large" label="live.dial" value="82" decimals="0" triangle></able-dial>
+      <able-dial type="large" label="live.dial" value="0" decimals="0"></able-dial>
+      <able-dial type="large" label="live.dial" value="20" min="-64" max="63" default="0" decimals="0" bipolar></able-dial>
+      <able-dial type="vertical" label="live.dial" value="54" decimals="0" triangle></able-dial>
+      <able-dial type="vertical" label="live.dial" value="0" decimals="0"></able-dial>
+      <able-dial type="vertical" label="live.dial" value="0" min="-64" max="63" default="0" decimals="0" bipolar></able-dial>
+    </div>
+
+    <h2>Tiny — value tucked into the ring gap</h2>
+    <div class="row" style="gap: 36px">
+      <able-dial type="tiny" label="live.dial" value="93" decimals="0" triangle></able-dial>
+      <able-dial type="tiny" label="live.dial" value="0" decimals="0"></able-dial>
+      <able-dial type="tiny" label="live.dial" value="0" min="-64" max="63" default="0" decimals="0" bipolar></able-dial>
+    </div>
+
     <script type="module">
       import './src/index.ts';
     </script>

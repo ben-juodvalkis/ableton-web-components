@@ -38,7 +38,16 @@ Or via CDN for zero-build extensions:
 
 ```html
 <able-dial value="64" min="0" max="127" label="Freq"></able-dial>
-<able-dial value="-6" min="-70" max="6" default="0" unit="dB" show-value></able-dial>
+<able-dial value="-6" min="-70" max="6" default="0" unit="dB" label="Gain"></able-dial>
+
+<!-- optional indicator triangle (live.dial's "Show Triangle") -->
+<able-dial value="82" label="live.dial" triangle></able-dial>
+
+<!-- bipolar: arc fills from center, for pan / detune -->
+<able-dial value="-32" min="-64" max="63" default="0" label="Pan" bipolar></able-dial>
+
+<!-- hide the name and/or value text -->
+<able-dial value="64" label="Freq" hide-name hide-value></able-dial>
 ```
 
 ```js
@@ -49,19 +58,27 @@ dial.addEventListener('change', (e) => console.log(e.detail.value)); // on relea
 
 ### `<able-dial>`
 
-| Attribute     | Type    | Default | Notes                                            |
-| ------------- | ------- | ------- | ------------------------------------------------ |
-| `value`       | number  | `0`     | Current value                                    |
-| `min` / `max` | number  | `0`/`127` | Range                                          |
-| `step`        | number  | `0`     | `0` = continuous                                 |
-| `default`     | number  | `0`     | Value restored on double-click                   |
-| `decimals`    | number  | `2`     | Display rounding                                 |
-| `label`       | string  | `''`    | Caption under the dial                           |
-| `show-value`  | boolean | `false` | Show live value instead of `label`               |
-| `unit`        | string  | `''`    | Appended to displayed values (e.g. `dB`, `%`)    |
-| `disabled`    | boolean | `false` |                                                  |
+| Attribute     | Type    | Default   | Notes                                                              |
+| ------------- | ------- | --------- | ----------------------------------------------------------------- |
+| `value`       | number  | `0`       | Current value                                                     |
+| `min` / `max` | number  | `0`/`127` | Range                                                             |
+| `step`        | number  | `0`       | `0` = continuous                                                 |
+| `default`     | number  | `0`       | Value restored on double-click (set to the center for `bipolar`) |
+| `decimals`    | number  | `2`       | Display rounding                                                 |
+| `label`       | string  | `''`      | Name shown above the dial (live.dial's "Short Name")             |
+| `unit`        | string  | `''`      | Appended to displayed values (e.g. `dB`, `%`)                   |
+| `accent`      | string  | `''`      | Arc / triangle color (any CSS color); defaults to live.dial cyan |
+| `triangle`    | boolean | `false`   | Show the accent indicator triangle above the dial                |
+| `bipolar`     | boolean | `false`   | Fill the arc from the 12-o'clock center outward (pan, detune)    |
+| `hide-name`   | boolean | `false`   | Collapse the name above the dial (shown by default)              |
+| `hide-value`  | boolean | `false`   | Collapse the value below the dial (shown by default)             |
+| `disabled`    | boolean | `false`   |                                                                  |
+
+The **name** sits above the dial and the **value** sits below, mirroring live.dial; both are shown by default and collapse independently via `hide-name` / `hide-value`.
 
 Interaction follows Live conventions: **vertical drag** to change, **Shift+drag** for fine control, **double-click** to reset, full **keyboard** support (arrows / Page / Home / End), and `role="slider"` ARIA.
+
+Both events carry `{ value }` in `detail`: `input` fires continuously while dragging, `change` once on release / commit.
 
 ## Theming
 

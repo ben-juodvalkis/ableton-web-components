@@ -31,8 +31,10 @@
     <div class="panel">
       <able-dial id="d1" value="64" label="Attack"></able-dial>
       <able-dial value="100" label="Decay"></able-dial>
-      <able-dial value="30" min="0" max="100" unit="%" show-value decimals="0"></able-dial>
-      <able-dial value="-6" min="-70" max="6" default="0" unit="dB" show-value decimals="1"></able-dial>
+      <able-dial value="30" min="0" max="100" label="Mix" unit="%" decimals="0"></able-dial>
+      <able-dial value="-6" min="-70" max="6" default="0" label="Gain" unit="dB" decimals="1"></able-dial>
+      <able-dial value="0" min="-64" max="63" default="0" label="Pan" decimals="0" bipolar></able-dial>
+      <able-dial value="82" label="live.dial" decimals="0" triangle></able-dial>
       <able-dial value="50" label="Off" disabled></able-dial>
       <able-dial value="90" label="Orange" accent="var(--able-chosen-default)"></able-dial>
     </div>

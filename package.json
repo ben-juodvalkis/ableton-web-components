@@ -1,6 +1,6 @@
 {
   "name": "ableton-web-components",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "High-fidelity, framework-agnostic web components that look and behave like native Ableton Live controls — for building Ableton Extensions and Live-themed web UIs.",
   "license": "MIT",
   "type": "module",

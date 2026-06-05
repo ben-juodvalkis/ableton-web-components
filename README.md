@@ -47,8 +47,6 @@ Or via CDN for zero-build extensions:
 ## Usage
 
 > Prefer to poke at it first? The **[interactive playground](https://ben-juodvalkis.github.io/ableton-web-components/)** lets you drag a dial and toggle every attribute live, with a copy-pasteable snippet.
->
-> <a href="https://ben-juodvalkis.github.io/ableton-web-components/"><img src="docs/images/playground.png" alt="Interactive playground for able-dial" width="420" /></a>
 
 ```html
 <able-dial value="64" min="0" max="127" label="Freq"></able-dial>

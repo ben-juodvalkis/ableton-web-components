@@ -11,7 +11,7 @@ What we *do* is a clean-room recreation: study the original, measure it, then au
 ## What we can use (and why it's fine)
 
 1. **Screenshots, for study.** Capturing native controls to measure geometry and sample colors is fair-use research. The screenshots themselves are **not** committed to the repo.
-2. **`.ask` (Ableton Skin) theme files.** These are **plain-text, user-editable, officially-supported** theme files. Ableton encourages users to make and share skins. Reading the named color values out of a theme is reading public configuration, not extracting art. This gives us both the exact palette *and* the variable names we mirror as CSS custom properties.
+2. **`.ask` (Ableton Skin) theme files.** These are **plain-text, user-editable, officially-supported** theme files. Ableton encourages users to make and share skins. Reading the named color values out of a theme is reading public configuration, not extracting art. This gives us both the exact palette *and* the variable names we mirror as CSS custom properties. The playground's theme picker is built this way: [`scripts/build-themes.mjs`](../scripts/build-themes.mjs) reads only the color *values* for the keys we already map (no `.ask` files, fonts, or binaries are copied) and emits a small `themes.json`. It runs against a local Live install on a dev machine and is a no-op in CI — the committed JSON is the source of truth there.
 3. **Runtime theme (best case).** Inside an Extension webview, prefer reading the host's active theme via the SDK where available, falling back to our recreated defaults.
 
 ## The per-control workflow

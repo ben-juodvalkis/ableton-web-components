@@ -1,5 +1,9 @@
 # ableton-web-components
 
+[![npm](https://img.shields.io/npm/v/ableton-web-components.svg)](https://www.npmjs.com/package/ableton-web-components)
+[![playground](https://img.shields.io/badge/playground-live-00a8c6)](https://ben-juodvalkis.github.io/ableton-web-components/)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 High-fidelity, framework-agnostic **web components that look and behave like native Ableton Live controls** — built for the new [Ableton Extensions SDK](https://ableton.github.io/extensions-sdk/) webviews and for any Live-themed web UI.
 
 Think of this as the web equivalent of Max's `live.dial`, `live.slider`, and friends: a kit of pixel-accurate, automatable, theme-aware controls so the community can build extensions that feel like they belong inside Live.
@@ -8,7 +12,7 @@ Think of this as the web equivalent of Max's `live.dial`, `live.slider`, and fri
   <img src="docs/images/able-dial-hero.svg" alt="able-dial — large, vertical, and tiny dials with triangle indicator and bipolar fill" width="442" />
 </p>
 
-**▶ [Try the live playground](https://ben-juodvalkis.github.io/ableton-web-components/)** — drag a dial and tweak every attribute in the browser.
+**▶ [Try the live playground](https://ben-juodvalkis.github.io/ableton-web-components/)** — drag a dial, tweak every attribute, and switch between the stock Live themes to watch the controls re-skin live.
 
 > **Status:** early scaffold. We're **initially shipping `<able-dial>`** (the Live dial) as the first proof component, with more controls on the way — see the [Roadmap](#roadmap). APIs will change.
 
@@ -124,12 +128,15 @@ Want one of these sooner, or have another control in mind? Open an issue or see 
 
 All visuals are driven by CSS custom properties in [`src/theme.css`](src/theme.css), named to mirror Live's `.ask` keys (e.g. `--able-control-foreground`, `--able-control-filled`). Override them on `:root` or any container to retheme, or to pipe in the host's active Live theme at runtime from an Extension.
 
+Because the tokens map 1:1 to Live's `.ask` color keys, dropping in a different skin is just a matter of setting those variables. The **[playground](https://ben-juodvalkis.github.io/ableton-web-components/)** demonstrates this with all of Live 12's stock themes — pick one from the menu and every control re-skins instantly. Those palettes are generated from the plain-text `.ask` files by [`scripts/build-themes.mjs`](scripts/build-themes.mjs) into a small JSON of color values only (no Ableton assets are redistributed — see [Fidelity & legal](#fidelity--legal)).
+
 ## Develop
 
 ```bash
 npm install
 npm run dev         # quick demo page at http://localhost:5173
 npm run dev:demo    # the GitHub Pages playground locally
+npm run build:themes # regenerate themes.json from a local Live install (dev-only)
 npm run storybook   # component explorer
 npm run build       # library -> dist/
 npm run typecheck

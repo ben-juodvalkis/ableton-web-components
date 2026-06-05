@@ -12,7 +12,8 @@ Thanks for helping build a high-fidelity Ableton-style control kit for the web.
 
 ```bash
 npm install
-npm run dev         # demo page (src/index.html)
+npm run dev         # quick demo page
+npm run dev:demo    # the full playground (also deployed to GitHub Pages)
 npm run storybook   # component explorer
 npm run typecheck
 npm run build

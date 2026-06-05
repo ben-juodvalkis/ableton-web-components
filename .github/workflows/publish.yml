@@ -13,6 +13,11 @@ permissions:
   contents: read
   id-token: write # enables npm provenance
 
+# Run the bundled action JS on Node 24 (v4 actions still ship on Node 20,
+# which GitHub is deprecating). Clears the runner deprecation warning.
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -20,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
       - run: npm ci

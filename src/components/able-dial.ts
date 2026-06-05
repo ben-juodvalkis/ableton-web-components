@@ -43,7 +43,9 @@ export class AbleDial extends LitElement {
     .dial {
       display: block;
       width: var(--able-dial-size, 36px);
-      height: var(--able-dial-size, 36px);
+      /* Height follows the SVG aspect-ratio (set inline) so the optional
+       * triangle's headroom isn't squashed; defaults to square. */
+      height: auto;
       outline: none;
     }
 
@@ -73,13 +75,32 @@ export class AbleDial extends LitElement {
       stroke-linecap: round;
     }
 
-    .label {
+    /* Optional indicator triangle above the dial (live.dial's "Show Triangle").
+     * Filled with the accent color, pointing down toward the ring gap. */
+    .triangle {
+      fill: var(--able-dial-accent, var(--able-range-default));
+      stroke: none;
+    }
+
+    /* Text elements, mirroring live.dial: name above the dial, value below.
+     * Both are always rendered; visibility is toggled via the hide-* attributes
+     * so the layout space collapses cleanly when hidden. */
+    .name,
+    .value {
       line-height: 1;
       color: var(--able-text-color);
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    :host([hide-name]) .name,
+    .name:empty {
+      display: none;
+    }
+    :host([hide-value]) .value {
+      display: none;
     }
   `;
 
@@ -89,13 +110,18 @@ export class AbleDial extends LitElement {
   @property({ type: Number }) step = 0;
   @property({ type: Number }) default = 0;
   @property({ type: Number }) decimals = 2;
+  /** Name shown above the dial (live.dial's "Short Name" / title). */
   @property({ type: String }) label = '';
-  /** Show the current value as the label instead of `label`. */
-  @property({ type: Boolean, attribute: 'show-value' }) showValue = false;
+  /** Hide the name above the dial. Inverse of live.dial's "Show Name" (shown by default). */
+  @property({ type: Boolean, attribute: 'hide-name', reflect: true }) hideName = false;
+  /** Hide the value below the dial. Inverse of live.dial's "Show Value" (shown by default). */
+  @property({ type: Boolean, attribute: 'hide-value', reflect: true }) hideValue = false;
   /** Optional unit appended to displayed values (e.g. "dB", "%"). */
   @property({ type: String }) unit = '';
   /** Arc accent color. Any CSS color; defaults to live.dial's cyan. */
   @property({ type: String }) accent = '';
+  /** Show the optional accent-colored indicator triangle above the dial (live.dial's "Show Triangle"). */
+  @property({ type: Boolean }) triangle = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   @state() private dragging = false;
@@ -180,8 +206,6 @@ export class AbleDial extends LitElement {
     const valuePath = this.arcPath(cx, cy, r, start, cyanEnd);
     const trackPath = this.arcPath(cx, cy, r, darkStart, start + sweep);
 
-    const displayLabel = this.showValue ? this.formatValue() : this.label;
-
     // Needle: a short rounded "stick" near the rim — it does NOT reach the dial
     // center. Pixel-measured from reference_screenshots/live-dial-large.png
     // along the value ray: inner end at ~0.20 r from center; the needle's
@@ -192,13 +216,35 @@ export class AbleDial extends LitElement {
     const hub = this.pointOnCircle(cx, cy, r * 0.2, valueAngle);
     const tip = this.pointOnCircle(cx, cy, outerEdge - needleW * 0.5, valueAngle);
 
+    // Optional indicator triangle at top center (12 o'clock), pointing down
+    // toward the ring gap. Pixel-measured from the reference: a chunky triangle
+    // whose downward tip sits just above the ring's outer edge, with a base wide
+    // enough to read as a marker. Sized as fractions of r.
+    const triHalfW = r * 0.34; // half the base width
+    const triHeight = r * 0.34; // tip-to-base vertical span
+    const triGap = stroke * 0.35; // breathing room between tip and ring
+    const triTipY = cy - (outerEdge + triGap);
+    const triBaseY = triTipY - triHeight;
+    const trianglePath = `M ${cx - triHalfW} ${triBaseY} L ${cx + triHalfW} ${triBaseY} L ${cx} ${triTipY} Z`;
+    // The triangle's base extends above the ring (and possibly above y=0), so
+    // when shown, grow the viewBox upward by the overflow amount. The circle
+    // geometry is unchanged; only headroom is added, keeping the dial centered.
+    const topOverflow = this.triangle ? Math.max(0, -triBaseY) : 0;
+    const vbY = -topOverflow;
+    const vbH = size + topOverflow;
+
     return html`
+      <span class="name" part="name">${this.label}</span>
       <svg
         class="dial"
-        viewBox="0 0 ${size} ${size}"
+        style=${`aspect-ratio: ${size} / ${vbH}`}
+        viewBox="0 ${vbY} ${size} ${vbH}"
         @pointerdown=${this.onPointerDown}
         aria-hidden="true"
       >
+        ${this.triangle
+          ? svg`<path class="triangle" d=${trianglePath} />`
+          : null}
         <path class="track" d=${trackPath} stroke-width=${stroke} />
         ${svg`<path class="arc" d=${valuePath} stroke-width=${stroke} />`}
         <line
@@ -210,9 +256,7 @@ export class AbleDial extends LitElement {
           stroke-width=${needleW}
         />
       </svg>
-      ${displayLabel
-        ? html`<span class="label" part="label">${displayLabel}</span>`
-        : null}
+      <span class="value" part="value">${this.formatValue()}</span>
     `;
   }
 

@@ -13,7 +13,9 @@ const meta: Meta = {
     default: { control: { type: 'number' } },
     label: { control: { type: 'text' } },
     unit: { control: { type: 'text' } },
-    showValue: { control: { type: 'boolean' } },
+    hideName: { control: { type: 'boolean' } },
+    hideValue: { control: { type: 'boolean' } },
+    triangle: { control: { type: 'boolean' } },
     disabled: { control: { type: 'boolean' } },
   },
   args: {
@@ -24,7 +26,9 @@ const meta: Meta = {
     default: 64,
     label: 'Freq',
     unit: '',
-    showValue: false,
+    hideName: false,
+    hideValue: false,
+    triangle: false,
     disabled: false,
   },
 };
@@ -42,23 +46,36 @@ export const Default: Story = {
       .default=${args.default}
       label=${args.label}
       unit=${args.unit}
-      ?show-value=${args.showValue}
+      ?hide-name=${args.hideName}
+      ?hide-value=${args.hideValue}
+      ?triangle=${args.triangle}
       ?disabled=${args.disabled}
     ></able-dial>
   `,
 };
 
-export const ShowingValue: Story = {
+export const WithUnit: Story = {
   render: () => html`
     <able-dial
+      label="Gain"
       .value=${-6}
       .min=${-70}
       .max=${6}
       .default=${0}
       unit="dB"
       decimals="1"
-      show-value
     ></able-dial>
+  `,
+};
+
+export const HiddenText: Story = {
+  render: () => html`
+    <div style="display:flex; gap:18px; align-items:flex-start;">
+      <able-dial label="live.dial" .value=${82} decimals="0" triangle></able-dial>
+      <able-dial label="live.dial" .value=${82} decimals="0" triangle hide-value></able-dial>
+      <able-dial label="live.dial" .value=${82} decimals="0" triangle hide-name></able-dial>
+      <able-dial label="live.dial" .value=${82} decimals="0" triangle hide-name hide-value></able-dial>
+    </div>
   `,
 };
 

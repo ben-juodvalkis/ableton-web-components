@@ -40,9 +40,22 @@
     <h1>able-dial — large</h1>
     <p class="sub">Recreating the live.dial large variant.</p>
 
-    <h2>Large</h2>
+    <h2>Large — name + value (default)</h2>
     <div class="row large">
-      <able-dial value="49" min="0" max="127" show-value decimals="0"></able-dial>
+      <able-dial label="live.dial" value="49" min="0" max="127" decimals="0"></able-dial>
+    </div>
+
+    <h2>Large — with indicator triangle</h2>
+    <div class="row large">
+      <able-dial label="live.dial" value="82" min="0" max="127" decimals="0" triangle></able-dial>
+    </div>
+
+    <h2>Show / hide name and value</h2>
+    <div class="row large">
+      <able-dial label="live.dial" value="82" min="0" max="127" decimals="0" triangle></able-dial>
+      <able-dial label="live.dial" value="82" min="0" max="127" decimals="0" triangle hide-value></able-dial>
+      <able-dial label="live.dial" value="82" min="0" max="127" decimals="0" triangle hide-name></able-dial>
+      <able-dial label="live.dial" value="82" min="0" max="127" decimals="0" triangle hide-name hide-value></able-dial>
     </div>
 
     <script type="module">

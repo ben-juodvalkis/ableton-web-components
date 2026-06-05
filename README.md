@@ -5,7 +5,7 @@ High-fidelity, framework-agnostic **web components that look and behave like nat
 Think of this as the web equivalent of Max's `live.dial`, `live.slider`, and friends: a kit of pixel-accurate, automatable, theme-aware controls so the community can build extensions that feel like they belong inside Live.
 
 <p align="center">
-  <img src="docs/images/able-dial-hero.png" alt="able-dial — large, vertical, and tiny dials with triangle indicator and bipolar fill" width="454" />
+  <img src="docs/images/able-dial-hero.svg" alt="able-dial — large, vertical, and tiny dials with triangle indicator and bipolar fill" width="442" />
 </p>
 
 **▶ [Try the live playground](https://ben-juodvalkis.github.io/ableton-web-components/)** — drag a dial and tweak every attribute in the browser.

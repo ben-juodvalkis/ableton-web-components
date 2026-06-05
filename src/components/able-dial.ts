@@ -66,13 +66,6 @@ export class AbleDial extends LitElement {
       stroke-linecap: butt;
     }
 
-    /* Background-colored halo drawn UNDER the needle so a thin sliver of
-     * background separates the dark needle from the colored arc it crosses. */
-    .needle-halo {
-      stroke: var(--able-dial-bg, var(--able-surface-area));
-      stroke-linecap: round;
-    }
-
     /* The radial "clock hand" pointing from center to the value position.
      * Dark, thick, rounded — distinct from the colored value arc. */
     .needle {
@@ -167,24 +160,37 @@ export class AbleDial extends LitElement {
     const sweep = this.arcSweepDeg;
     const valueAngle = start + sweep * this.normalized;
 
-    const trackPath = this.arcPath(cx, cy, r, start, start + sweep);
-    const valuePath = this.arcPath(cx, cy, r, start, valueAngle);
+    // Proportions pixel-measured from reference_screenshots/live-dial-large.png
+    // (fractions of the ring centerline radius r):
+    //   ring stroke  ~0.167 r
+    //   needle width ~0.16  r  (about the same thickness as the ring)
+    const stroke = Math.max(2, r * 0.167);
+    const needleW = Math.max(1.5, r * 0.16);
+    // A background notch sits on the HIGHER-VALUE (clockwise) side of the
+    // needle, between it and the unfilled track — the live.dial value gap. The
+    // colored arc ends a hair below the needle; the dark track resumes above it.
+    // The needle is thick: at radius r it covers ~atan((needleW/2)/r) on each
+    // side of the value angle, so the gap must clear that or the needle hides
+    // it. needleHalfDeg is the angular half-width of the needle at the ring.
+    const needleHalfDeg = Math.atan2(needleW * 0.5, r) * (180 / Math.PI);
+    const gapBelowDeg = needleHalfDeg + 1; // filled arc ends just past needle's lower edge
+    const gapAboveDeg = needleHalfDeg + 5; // dark track resumes past needle's upper edge, leaving the visible notch
+    const cyanEnd = Math.max(start, valueAngle - gapBelowDeg);
+    const darkStart = Math.min(start + sweep, valueAngle + gapAboveDeg);
+    const valuePath = this.arcPath(cx, cy, r, start, cyanEnd);
+    const trackPath = this.arcPath(cx, cy, r, darkStart, start + sweep);
 
     const displayLabel = this.showValue ? this.formatValue() : this.label;
 
-    // Proportions measured in pixels from a real live.dial (as fractions of
-    // the dial DIAMETER): ring stroke ~9.7%, needle ~8.7% (slightly thinner),
-    // gap ~60deg. r is the ring centerline radius (0.36 * size), so the ring
-    // stroke is ~0.27r and the needle ~0.24r.
-    const stroke = Math.max(2, r * 0.27);
-    const needleW = Math.max(1.5, r * 0.24);
-    // Needle pivots at center and reaches the ring (full length). It crosses
-    // the colored arc; a background-colored halo drawn under it leaves a thin
-    // sliver of background separating the dark needle from the arc — matching
-    // the reference where the cyan is interrupted at the needle.
-    const hub = { x: cx, y: cy };
-    const tip = this.pointOnCircle(cx, cy, r + stroke * 0.5, valueAngle);
-    const haloW = needleW + Math.max(1.5, r * 0.12);
+    // Needle: a short rounded "stick" near the rim — it does NOT reach the dial
+    // center. Pixel-measured from reference_screenshots/live-dial-large.png
+    // along the value ray: inner end at ~0.20 r from center; the needle's
+    // rounded cap ends flush with the track's OUTER edge (r + stroke/2). Since
+    // the round linecap extends needleW/2 past the centerline endpoint, pull the
+    // centerline tip in by needleW/2 so the cap lands exactly on the outer edge.
+    const outerEdge = r + stroke * 0.5;
+    const hub = this.pointOnCircle(cx, cy, r * 0.2, valueAngle);
+    const tip = this.pointOnCircle(cx, cy, outerEdge - needleW * 0.5, valueAngle);
 
     return html`
       <svg
@@ -195,14 +201,6 @@ export class AbleDial extends LitElement {
       >
         <path class="track" d=${trackPath} stroke-width=${stroke} />
         ${svg`<path class="arc" d=${valuePath} stroke-width=${stroke} />`}
-        <line
-          class="needle-halo"
-          x1=${hub.x}
-          y1=${hub.y}
-          x2=${tip.x}
-          y2=${tip.y}
-          stroke-width=${haloW}
-        />
         <line
           class="needle"
           x1=${hub.x}

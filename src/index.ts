@@ -7,4 +7,8 @@
  */
 import './theme.css';
 
+// Side-effect import guarantees the `@customElement('able-dial')` registration
+// runs (and survives tree-shaking) even when consumers don't reference the class.
+import './components/able-dial.js';
+
 export { AbleDial } from './components/able-dial.js';

@@ -4,7 +4,13 @@ High-fidelity, framework-agnostic **web components that look and behave like nat
 
 Think of this as the web equivalent of Max's `live.dial`, `live.slider`, and friends: a kit of pixel-accurate, automatable, theme-aware controls so the community can build extensions that feel like they belong inside Live.
 
-> **Status:** early scaffold. `<able-dial>` is the first proof component. APIs will change.
+<p align="center">
+  <img src="docs/images/able-dial-hero.png" alt="able-dial — large, vertical, and tiny dials with triangle indicator and bipolar fill" width="454" />
+</p>
+
+**▶ [Try the live playground](https://ben-juodvalkis.github.io/ableton-web-components/)** — drag a dial and tweak every attribute in the browser.
+
+> **Status:** early scaffold. We're **initially shipping `<able-dial>`** (the Live dial) as the first proof component, with more controls on the way — see the [Roadmap](#roadmap). APIs will change.
 
 ## Why this exists
 
@@ -35,6 +41,10 @@ Or via CDN for zero-build extensions:
 ```
 
 ## Usage
+
+> Prefer to poke at it first? The **[interactive playground](https://ben-juodvalkis.github.io/ableton-web-components/)** lets you drag a dial and toggle every attribute live, with a copy-pasteable snippet.
+>
+> <a href="https://ben-juodvalkis.github.io/ableton-web-components/"><img src="docs/images/playground.png" alt="Interactive playground for able-dial" width="420" /></a>
 
 ```html
 <able-dial value="64" min="0" max="127" label="Freq"></able-dial>
@@ -85,6 +95,31 @@ Interaction follows Live conventions: **vertical drag** to change, **Shift+drag*
 
 Both events carry `{ value }` in `detail`: `input` fires continuously while dragging, `change` once on release / commit.
 
+## Roadmap
+
+The kit launches with the dial and grows toward a full set of Live-style controls. Priorities (subject to change):
+
+**Available today**
+
+- ✅ **`<able-dial>`** — the Live dial (`large` / `vertical` / `tiny` form factors, bipolar, triangle indicator)
+
+**Phase 1 — core controls**
+
+- ⬜ `<able-slider>` — horizontal & vertical sliders
+- ⬜ `<able-toggle>` / `<able-button>` — toggles and momentary buttons
+- ⬜ `<able-number>` — numeric value box
+- ⬜ `<able-dropdown>` — enum / chooser dropdown
+
+**Phase 2 — compound controls**
+
+- ⬜ `<able-xy>` — XY pad
+- ⬜ `<able-range>` — range (dual-handle) slider
+- ⬜ `<able-meter>` — meter / VU
+- ⬜ `<able-envelope>` — breakpoint / envelope editor
+- ⬜ `<able-grid>` — step-sequencer grid
+
+Want one of these sooner, or have another control in mind? Open an issue or see [CONTRIBUTING.md](CONTRIBUTING.md) to help build it.
+
 ## Theming
 
 All visuals are driven by CSS custom properties in [`src/theme.css`](src/theme.css), named to mirror Live's `.ask` keys (e.g. `--able-control-foreground`, `--able-control-filled`). Override them on `:root` or any container to retheme, or to pipe in the host's active Live theme at runtime from an Extension.
@@ -93,11 +128,14 @@ All visuals are driven by CSS custom properties in [`src/theme.css`](src/theme.c
 
 ```bash
 npm install
-npm run dev         # demo page at http://localhost:5173
+npm run dev         # quick demo page at http://localhost:5173
+npm run dev:demo    # the GitHub Pages playground locally
 npm run storybook   # component explorer
 npm run build       # library -> dist/
 npm run typecheck
 ```
+
+Publishing to npm and deploying the demo site are documented in [RELEASING.md](RELEASING.md).
 
 ## Fidelity & legal
 

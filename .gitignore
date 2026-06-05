@@ -1,6 +1,7 @@
 node_modules/
 dist/
 storybook-static/
+site/
 *.log
 .DS_Store
 .vite/

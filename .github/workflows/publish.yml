@@ -1,0 +1,31 @@
+name: Publish to npm
+
+# Publishes the package when you push a version tag, e.g.:
+#   npm version patch && git push --follow-tags
+# Requires repo secret NPM_TOKEN (an npm automation token).
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # enables npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # prepublishOnly runs the build; --provenance attaches a verifiable build attestation.
+      - run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

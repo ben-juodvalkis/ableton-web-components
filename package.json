@@ -4,6 +4,14 @@
   "description": "High-fidelity, framework-agnostic web components that look and behave like native Ableton Live controls — for building Ableton Extensions and Live-themed web UIs.",
   "license": "MIT",
   "type": "module",
+  "homepage": "https://ben-juodvalkis.github.io/ableton-web-components/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ben-juodvalkis/ableton-web-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ben-juodvalkis/ableton-web-components/issues"
+  },
   "keywords": [
     "ableton",
     "ableton-live",
@@ -30,17 +38,26 @@
     "dist",
     "src"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "sideEffects": [
     "**/*.css",
+    "./src/index.ts",
     "./src/components/**/*.ts",
+    "./dist/index.js",
     "./dist/components/**/*.js"
   ],
   "scripts": {
     "dev": "vite",
     "build": "rm -rf dist && vite build && tsc",
+    "dev:demo": "vite --config vite.demo.config.ts",
+    "build:demo": "vite build --config vite.demo.config.ts",
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "lit": "^3.2.0"

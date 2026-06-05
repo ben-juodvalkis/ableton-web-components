@@ -27,7 +27,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: 22px;
-        align-items: flex-end;
+        align-items: center;
         padding: 16px;
         background: var(--able-detail-view-background);
         border: 1px solid var(--able-control-contrast-frame);
@@ -85,6 +85,12 @@
       <able-dial type="tiny" label="live.dial" value="0" decimals="0"></able-dial>
       <able-dial type="tiny" label="live.dial" value="0" min="-64" max="63" default="0" decimals="0" bipolar></able-dial>
     </div>
+
+    <h2 style="margin-top: 40px">Coming soon</h2>
+    <p class="sub">
+      We're launching with the dial. Next up: sliders, toggles/buttons, numeric value boxes, and enum
+      dropdowns — then XY pads, meters, and envelope editors. See the roadmap in the README.
+    </p>
 
     <script type="module">
       import './src/index.ts';

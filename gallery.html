@@ -58,6 +58,14 @@
       <able-dial label="live.dial" value="82" min="0" max="127" decimals="0" triangle hide-name hide-value></able-dial>
     </div>
 
+    <h2>Bipolar (fills from center) — e.g. pan, detune</h2>
+    <div class="row large">
+      <able-dial label="Pan" value="-32" min="-64" max="63" default="0" decimals="0" bipolar></able-dial>
+      <able-dial label="Pan" value="0" min="-64" max="63" default="0" decimals="0" bipolar></able-dial>
+      <able-dial label="Pan" value="40" min="-64" max="63" default="0" decimals="0" bipolar></able-dial>
+      <able-dial label="Detune" value="18" min="-50" max="50" default="0" decimals="0" unit="ct" bipolar triangle></able-dial>
+    </div>
+
     <script type="module">
       import './src/index.ts';
     </script>

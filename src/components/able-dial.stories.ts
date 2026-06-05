@@ -16,6 +16,7 @@ const meta: Meta = {
     hideName: { control: { type: 'boolean' } },
     hideValue: { control: { type: 'boolean' } },
     triangle: { control: { type: 'boolean' } },
+    bipolar: { control: { type: 'boolean' } },
     disabled: { control: { type: 'boolean' } },
   },
   args: {
@@ -29,6 +30,7 @@ const meta: Meta = {
     hideName: false,
     hideValue: false,
     triangle: false,
+    bipolar: false,
     disabled: false,
   },
 };
@@ -49,6 +51,7 @@ export const Default: Story = {
       ?hide-name=${args.hideName}
       ?hide-value=${args.hideValue}
       ?triangle=${args.triangle}
+      ?bipolar=${args.bipolar}
       ?disabled=${args.disabled}
     ></able-dial>
   `,
@@ -75,6 +78,17 @@ export const HiddenText: Story = {
       <able-dial label="live.dial" .value=${82} decimals="0" triangle hide-value></able-dial>
       <able-dial label="live.dial" .value=${82} decimals="0" triangle hide-name></able-dial>
       <able-dial label="live.dial" .value=${82} decimals="0" triangle hide-name hide-value></able-dial>
+    </div>
+  `,
+};
+
+export const Bipolar: Story = {
+  render: () => html`
+    <div style="display:flex; gap:18px; align-items:flex-start;">
+      <able-dial label="Pan" .value=${-32} .min=${-64} .max=${63} .default=${0} decimals="0" bipolar></able-dial>
+      <able-dial label="Pan" .value=${0} .min=${-64} .max=${63} .default=${0} decimals="0" bipolar></able-dial>
+      <able-dial label="Pan" .value=${40} .min=${-64} .max=${63} .default=${0} decimals="0" bipolar></able-dial>
+      <able-dial label="Detune" .value=${18} .min=${-50} .max=${50} .default=${0} decimals="0" unit="ct" bipolar triangle></able-dial>
     </div>
   `,
 };

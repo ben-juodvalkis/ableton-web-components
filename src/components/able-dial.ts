@@ -122,6 +122,12 @@ export class AbleDial extends LitElement {
   @property({ type: String }) accent = '';
   /** Show the optional accent-colored indicator triangle above the dial (live.dial's "Show Triangle"). */
   @property({ type: Boolean }) triangle = false;
+  /**
+   * Bipolar mode: the colored arc fills from the 12-o'clock center outward
+   * toward the value, instead of from min. Matches live.dial's "Bipolar" /
+   * "Center" display used for pan, detune, etc.
+   */
+  @property({ type: Boolean }) bipolar = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   @state() private dragging = false;
@@ -192,19 +198,38 @@ export class AbleDial extends LitElement {
     //   needle width ~0.16  r  (about the same thickness as the ring)
     const stroke = Math.max(2, r * 0.167);
     const needleW = Math.max(1.5, r * 0.16);
-    // A background notch sits on the HIGHER-VALUE (clockwise) side of the
-    // needle, between it and the unfilled track — the live.dial value gap. The
-    // colored arc ends a hair below the needle; the dark track resumes above it.
-    // The needle is thick: at radius r it covers ~atan((needleW/2)/r) on each
-    // side of the value angle, so the gap must clear that or the needle hides
-    // it. needleHalfDeg is the angular half-width of the needle at the ring.
+    const end = start + sweep;
+    // A background notch sits next to the needle, between the colored arc and
+    // the unfilled track — the live.dial value gap. The needle is thick: at
+    // radius r it covers ~atan((needleW/2)/r) on each side of the value angle,
+    // so the gap must clear that or the needle hides it. needleHalfDeg is the
+    // angular half-width of the needle at the ring.
     const needleHalfDeg = Math.atan2(needleW * 0.5, r) * (180 / Math.PI);
-    const gapBelowDeg = needleHalfDeg + 1; // filled arc ends just past needle's lower edge
-    const gapAboveDeg = needleHalfDeg + 5; // dark track resumes past needle's upper edge, leaving the visible notch
-    const cyanEnd = Math.max(start, valueAngle - gapBelowDeg);
-    const darkStart = Math.min(start + sweep, valueAngle + gapAboveDeg);
-    const valuePath = this.arcPath(cx, cy, r, start, cyanEnd);
-    const trackPath = this.arcPath(cx, cy, r, darkStart, start + sweep);
+    const nearGapDeg = needleHalfDeg + 1; // colored arc stops just past needle's near edge
+    const farGapDeg = needleHalfDeg + 5; // dark track resumes past needle's far edge, leaving the visible notch
+
+    // The colored arc's fixed anchor: min in unipolar mode, the 12-o'clock
+    // center of the sweep in bipolar mode.
+    const anchorAngle = this.bipolar ? start + sweep / 2 : start;
+
+    // Build the colored fill as [fillLo, fillHi] (ascending), with the notch on
+    // the value side, and the dark track as whatever remains of [start, end].
+    let valuePath: string;
+    let trackPath: string;
+    if (valueAngle >= anchorAngle) {
+      // value clockwise of the anchor: fill anchor→value, notch above value
+      const cyanEnd = Math.max(anchorAngle, valueAngle - nearGapDeg);
+      const darkStart = Math.min(end, valueAngle + farGapDeg);
+      valuePath = this.arcPath(cx, cy, r, anchorAngle, cyanEnd);
+      trackPath = this.dualArcPath(cx, cy, r, start, anchorAngle, darkStart, end);
+    } else {
+      // value counter-clockwise of the anchor (bipolar, below center):
+      // fill value→anchor, notch below value
+      const cyanStart = Math.min(anchorAngle, valueAngle + nearGapDeg);
+      const darkEnd = Math.max(start, valueAngle - farGapDeg);
+      valuePath = this.arcPath(cx, cy, r, cyanStart, anchorAngle);
+      trackPath = this.dualArcPath(cx, cy, r, start, darkEnd, anchorAngle, end);
+    }
 
     // Needle: a short rounded "stick" near the rim — it does NOT reach the dial
     // center. Pixel-measured from reference_screenshots/live-dial-large.png
@@ -283,6 +308,26 @@ export class AbleDial extends LitElement {
     const largeArc = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
     const sweepFlag = endDeg >= startDeg ? 1 : 0;
     return `M ${a.x} ${a.y} A ${r} ${r} 0 ${largeArc} ${sweepFlag} ${b.x} ${b.y}`;
+  }
+
+  /**
+   * Two arc segments in one path string, used for the dark track when the
+   * colored fill is anchored in the middle (bipolar) and so splits the track
+   * into a piece on each side. Segments narrower than ~0.5° are dropped so a
+   * butt-capped zero-length arc never paints a stray dot.
+   */
+  private dualArcPath(
+    cx: number,
+    cy: number,
+    r: number,
+    aStart: number,
+    aEnd: number,
+    bStart: number,
+    bEnd: number,
+  ): string {
+    const seg = (s: number, e: number) =>
+      e - s > 0.5 ? this.arcPath(cx, cy, r, s, e) : '';
+    return [seg(aStart, aEnd), seg(bStart, bEnd)].filter(Boolean).join(' ');
   }
 
   // --- interaction ---
